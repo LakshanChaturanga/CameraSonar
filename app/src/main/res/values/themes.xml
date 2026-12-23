@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.CameraSonar" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/neon</item>
+        <item name="colorOnPrimary">@color/bg_deep</item>
+        <item name="android:windowBackground">@color/bg_deep</item>
+        <item name="android:statusBarColor">@color/bg_deep</item>
+        <item name="android:navigationBarColor">@color/bg_deep</item>
+    </style>
+</resources>

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg_deep">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        app:scaleType="fillCenter" xmlns:app="http://schemas.android.com/apk/res-auto"/>
+
+    <com.camerasonar.app.SonarOverlayView
+        android:id="@+id/overlay"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <!-- Top bar -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_margin="12dp" android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/bg_panel" android:paddingHorizontal="10dp" android:paddingVertical="8dp">
+        <ImageView android:id="@+id/logoMark" android:layout_width="44dp" android:layout_height="34dp"
+            android:src="@drawable/logo_mark" android:scaleType="centerCrop"
+            android:contentDescription="CameraSonar"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+            <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="CAMERASONAR" android:textColor="@color/white_soft" android:textSize="14sp"
+                android:letterSpacing="0.14"/>
+            <TextView android:id="@+id/netChip" android:tag="mono" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="OFFLINE MODE"
+                android:textColor="@color/neon" android:textSize="9sp" android:letterSpacing="0.12"/>
+        </LinearLayout>
+        <TextView android:id="@+id/torchBtn" android:tag="mono"
+            android:layout_width="wrap_content" android:layout_height="32dp"
+            android:layout_marginEnd="6dp" android:gravity="center" android:paddingHorizontal="8dp"
+            android:text="TORCH" android:textSize="10sp" android:textColor="@color/white_soft"
+            android:background="@drawable/bg_chip"/>
+        <TextView android:id="@+id/sfxBtn" android:tag="mono"
+            android:layout_width="wrap_content" android:layout_height="32dp"
+            android:gravity="center" android:paddingHorizontal="10dp"
+            android:text="SFX ON" android:textSize="10sp" android:textColor="@color/white_soft"
+            android:background="@drawable/bg_chip_active"/>
+    </LinearLayout>
+
+    <TextView android:id="@+id/sensorStrip" android:tag="mono"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="76dp" android:layout_marginHorizontal="12dp"
+        android:background="@drawable/bg_panel" android:paddingHorizontal="10dp" android:paddingVertical="6dp"
+        android:textColor="@color/grey_text" android:textSize="9sp" android:lineSpacingExtra="2dp"
+        android:text="SENSORS STARTING…"/>
+
+    <TextView android:id="@+id/camError" android:tag="body"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:padding="32dp" android:gravity="center"
+        android:textColor="@color/warn" android:textSize="15sp" android:visibility="gone"/>
+
+    <!-- Bottom area -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:orientation="vertical"
+        android:paddingHorizontal="12dp" android:paddingBottom="12dp">
+
+        <!-- TRACK PANEL -->
+        <LinearLayout android:id="@+id/trackPanel"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/bg_panel" android:padding="14dp">
+
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/chipList"
+                android:layout_width="match_parent" android:layout_height="34dp"
+                android:orientation="horizontal" android:overScrollMode="never"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="bottom">
+                <TextView android:id="@+id/objTitle" android:tag="title"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="SCANNING…" android:textColor="@color/white_soft" android:textSize="22sp"
+                    android:letterSpacing="0.06" android:singleLine="true"/>
+                <TextView android:id="@+id/objSub" android:tag="mono"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="" android:textColor="@color/neon" android:textSize="11sp"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:orientation="horizontal">
+                <include android:id="@+id/mDistance" layout="@layout/view_metric"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+                <include android:id="@+id/mSpeed" layout="@layout/view_metric"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+                <include android:id="@+id/mMotion" layout="@layout/view_metric"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <include android:id="@+id/mContact" layout="@layout/view_metric"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+                <include android:id="@+id/mSize" layout="@layout/view_metric"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+                <include android:id="@+id/mColor" layout="@layout/view_metric"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2"/>
+            </LinearLayout>
+
+            <TextView android:id="@+id/trackNote" android:tag="body"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textColor="@color/grey_text" android:textSize="12sp"
+                android:text="Point the camera at objects. Tap one to lock it."/>
+
+            <TextView android:id="@+id/btnAnalyze" android:tag="title"
+                android:layout_width="match_parent" android:layout_height="46dp"
+                android:layout_marginTop="10dp" android:gravity="center"
+                android:text="ANALYZE OBJECT" android:textColor="#06121C" android:textSize="14sp"
+                android:letterSpacing="0.16" android:background="@drawable/bg_btn_primary"/>
+        </LinearLayout>
+
+        <!-- TRANSLATE PANEL -->
+        <LinearLayout android:id="@+id/translatePanel"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/bg_panel" android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/chipScript" android:tag="mono"
+                    android:layout_width="wrap_content" android:layout_height="34dp" android:gravity="center"
+                    android:paddingHorizontal="10dp" android:textSize="10sp" android:textColor="@color/white_soft"
+                    android:text="OCR: AUTO" android:background="@drawable/bg_chip"/>
+                <TextView android:id="@+id/chipFrom" android:tag="mono"
+                    android:layout_width="0dp" android:layout_height="34dp" android:layout_weight="1"
+                    android:layout_marginStart="6dp" android:gravity="center" android:singleLine="true"
+                    android:ellipsize="end" android:paddingHorizontal="8dp" android:textSize="10sp"
+                    android:textColor="@color/white_soft" android:text="AUTO" android:background="@drawable/bg_chip"/>
+                <TextView android:tag="mono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="6dp" android:text="›" android:textColor="@color/neon" android:textSize="18sp"/>
+                <TextView android:id="@+id/chipTo" android:tag="mono"
+                    android:layout_width="0dp" android:layout_height="34dp" android:layout_weight="1"
+                    android:gravity="center" android:singleLine="true" android:ellipsize="end"
+                    android:paddingHorizontal="8dp" android:textSize="10sp" android:textColor="@color/white_soft"
+                    android:text="සිංහල" android:background="@drawable/bg_chip_active"/>
+            </LinearLayout>
+
+            <TextView android:id="@+id/srcLabel" android:tag="title"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:text="TEXT IN VIEW" android:textColor="@color/grey_text"
+                android:textSize="10sp" android:letterSpacing="0.18"/>
+            <ScrollView android:layout_width="match_parent" android:layout_height="64dp">
+                <TextView android:id="@+id/srcText" android:tag="body"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Aim at any text…" android:textColor="@color/white_soft" android:textSize="14sp"/>
+            </ScrollView>
+
+            <TextView android:id="@+id/outLabel" android:tag="title"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="TRANSLATION" android:textColor="@color/neon"
+                android:textSize="10sp" android:letterSpacing="0.18"/>
+            <ScrollView android:layout_width="match_parent" android:layout_height="92dp">
+                <TextView android:id="@+id/outText" android:tag="body"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="—" android:textColor="@color/white_soft" android:textSize="18sp"/>
+            </ScrollView>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:orientation="horizontal">
+                <TextView android:id="@+id/btnTranslate" android:tag="title"
+                    android:layout_width="0dp" android:layout_height="46dp" android:layout_weight="1"
+                    android:gravity="center" android:text="TRANSLATE" android:textColor="#06121C"
+                    android:textSize="14sp" android:letterSpacing="0.16" android:background="@drawable/bg_btn_primary"/>
+                <TextView android:id="@+id/btnLive" android:tag="mono"
+                    android:layout_width="64dp" android:layout_height="46dp" android:layout_marginStart="8dp"
+                    android:gravity="center" android:text="LIVE" android:textSize="11sp"
+                    android:textColor="@color/white_soft" android:background="@drawable/bg_chip"/>
+                <TextView android:id="@+id/btnSpeak" android:tag="mono"
+                    android:layout_width="56dp" android:layout_height="46dp" android:layout_marginStart="8dp"
+                    android:gravity="center" android:text="SAY" android:textSize="11sp"
+                    android:textColor="@color/white_soft" android:background="@drawable/bg_chip"/>
+                <TextView android:id="@+id/btnCopy" android:tag="mono"
+                    android:layout_width="60dp" android:layout_height="46dp" android:layout_marginStart="8dp"
+                    android:gravity="center" android:text="COPY" android:textSize="11sp"
+                    android:textColor="@color/white_soft" android:background="@drawable/bg_chip"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- TAB BAR -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="52dp"
+            android:layout_marginTop="10dp" android:orientation="horizontal" android:padding="5dp"
+            android:background="@drawable/bg_tab_bar">
+            <TextView android:id="@+id/tabTrack" android:tag="title"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:gravity="center" android:text="TRACK" android:textSize="13sp" android:letterSpacing="0.2"
+                android:textColor="@color/white_soft" android:background="@drawable/bg_chip_active"/>
+            <TextView android:id="@+id/tabTranslate" android:tag="title"
+                android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                android:gravity="center" android:text="TRANSLATE" android:textSize="13sp" android:letterSpacing="0.2"
+                android:textColor="@color/grey_text"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

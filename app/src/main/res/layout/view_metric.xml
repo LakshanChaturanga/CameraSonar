@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingVertical="4dp">
+    <TextView android:id="@+id/metricLabel" android:tag="title"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/grey_text" android:textSize="10sp" android:letterSpacing="0.18"/>
+    <TextView android:id="@+id/metricValue" android:tag="mono"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/white_soft" android:textSize="15sp" android:text="--"
+        android:singleLine="true" android:ellipsize="end"/>
+</LinearLayout>

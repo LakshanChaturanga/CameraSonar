@@ -1,0 +1,12 @@
+<resources>
+    <color name="bg_deep">#0B0E13</color>
+    <color name="panel">#CC141920</color>
+    <color name="panel_solid">#141920</color>
+    <color name="stroke">#2B333E</color>
+    <color name="grey_text">#8A94A3</color>
+    <color name="white_soft">#E8EDF4</color>
+    <color name="neon">#1FA2FF</color>
+    <color name="neon_dim">#331FA2FF</color>
+    <color name="warn">#FFB020</color>
+    <color name="danger">#FF4D5E</color>
+</resources>
