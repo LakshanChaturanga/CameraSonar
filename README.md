@@ -5,6 +5,9 @@
 Point your phone at the world. CameraSonar **tracks objects**, estimates **how far they are and how fast they move**, and **reads + translates text** — all on-device, with online help only where it's genuinely needed.
 Grey + neon-blue minimalist UI, Tektur / JetBrains Mono / Outfit typography, and sound effects on every action.
 
+## Start menu
+The app opens on a menu (animated sonar background): **Track objects**, **Translate text**, **Settings** (sound effects, radar beep, phone height) and **About**. The footer reads *CameraSonar Created by Lakshan Chaturanga*. The **MENU** button in the camera view goes back.
+
 ## Two pages
 
 **TRACK**
@@ -26,14 +29,18 @@ The 5 effects were cut from your supplied mp3 (`app/src/main/res/raw`):
 | File | Used for |
 |---|---|
 | `sfx_scan_ping` | App start, switching to TRACK |
-| `sfx_lock_on` | A new object is locked |
+| `sfx_lock_on` | You tap to lock an object |
 | `sfx_select` | Taps, selecting objects, toggles |
-| `sfx_analyze` | ANALYZE OBJECT |
+| `sfx_analyzer` | ANALYZE OBJECT (6 s, from `Analyzer.mp4`; the scan lasts exactly as long) |
+| `sfx_radar_beep` | Radar beep (tuned from your sample): two rising chirps for a new object, then a continuous beep while objects are in view — **more objects = longer burst (up to 4), closer = higher pitch + faster rhythm** |
 | `sfx_translate` | Translation finished |
 
-Toggle all of them with **SFX ON/OFF** in the top bar.
+Turn sound effects and the radar beep on/off in **Menu → Settings**.
 
 ## Build
+
+> **Browser upload skipped the hidden `.github` folder?** GitHub's drag-and-drop uploader ignores folders that start with a dot. Either use *Add file → Create new file*, type `.github/workflows/android.yml` as the name and paste the contents of `github-workflow/android.yml`, or push with git (below).
+
 
 **GitHub Actions (easiest):** push to GitHub → *Actions* → *Build CameraSonar APK* → download the `CameraSonar-debug-apk` artifact. The workflow downloads the detection model automatically.
 

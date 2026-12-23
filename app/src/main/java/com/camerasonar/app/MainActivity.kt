@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         b.tabTrack.setOnClickListener { setMode(Mode.TRACK) }
         b.tabTranslate.setOnClickListener { setMode(Mode.TRANSLATE) }
         b.btnAnalyze.setOnClickListener { startAnalyze() }
-        b.sfxBtn.setOnClickListener { toggleSfx() }
+        b.menuBtn.setOnClickListener { sfx.play(SoundFx.Fx.SELECT); finish() }
         b.chipScript.setOnClickListener { pickScript() }
         b.chipFrom.setOnClickListener { pickLanguage(true) }
         b.chipTo.setOnClickListener { pickLanguage(false) }
@@ -137,9 +137,10 @@ class MainActivity : AppCompatActivity() {
         b.btnLive.setOnClickListener { toggleLive() }
         b.btnCopy.setOnClickListener { copyOut() }
         b.btnSpeak.setOnClickListener { speakOut() }
-        refreshSfxButton(); refreshLangChips()
+        refreshLangChips()
+        if (intent.getStringExtra("mode") == "translate") setMode(Mode.TRANSLATE)
 
-        tracker.onNewTrack = { sfx.play(SoundFx.Fx.LOCK, 700) }
+        tracker.onNewTrack = { chirp() }
         watchNetwork()
         initDetector()
 
@@ -151,6 +152,7 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ setup
 
     private fun setupMetrics() {
+        for (m in listOf(b.mDistance, b.mSpeed)) { m.metricValue.textSize = 21f; m.metricValue.setTextColor(getColor(R.color.neon)) }
         b.mDistance.metricLabel.text = "DISTANCE"
         b.mSpeed.metricLabel.text = "SPEED"
         b.mMotion.metricLabel.text = "MOTION"
@@ -352,15 +354,19 @@ class MainActivity : AppCompatActivity() {
         aDist.clear(); aSpeed.clear()
         sfx.play(SoundFx.Fx.ANALYZE, 0)
         b.btnAnalyze.text = "ANALYZING…"
-        b.trackNote.text = "Collecting samples — hold steady…"
+        b.trackNote.text = "Analyzing — hold steady for a precise reading…"
         scanAnim?.cancel()
         scanAnim = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 2400
-            addUpdateListener { b.overlay.scanProgress = it.animatedValue as Float }
+            duration = ANALYZE_MS
+            addUpdateListener {
+                val v = it.animatedValue as Float
+                b.overlay.scanProgress = v
+                b.btnAnalyze.text = "ANALYZING " + (v * 100).toInt() + "%"
+            }
             start()
         }
         val id = s.id
-        ui.postDelayed({ finishAnalyze(id) }, 2400)
+        ui.postDelayed({ finishAnalyze(id) }, ANALYZE_MS)
     }
 
     private fun finishAnalyze(id: Int) {
@@ -386,7 +392,7 @@ class MainActivity : AppCompatActivity() {
     private fun select(id: Int, byUser: Boolean) {
         selectedId = id; userPicked = byUser
         reportShown = false
-        if (byUser) sfx.play(SoundFx.Fx.SELECT)
+        if (byUser) sfx.play(SoundFx.Fx.LOCK)
         b.overlay.selectedId = id; b.overlay.invalidate()
         chipAdapter.notifyDataSetChanged()
         renderDetails(snaps.firstOrNull { it.id == id })
@@ -527,20 +533,9 @@ class MainActivity : AppCompatActivity() {
         b.tabTranslate.setTextColor(getColor(if (track) R.color.grey_text else R.color.white_soft))
         b.overlay.trackMode = track
         b.overlay.textBoxes = emptyList(); b.overlay.tracks = emptyList()
+        sfx.stop(SoundFx.Fx.ANALYZE)
         if (track) { tracker.reset(); sfx.play(SoundFx.Fx.SCAN, 0) } else sfx.play(SoundFx.Fx.SELECT, 0)
         lastText = ""
-    }
-
-    private fun toggleSfx() {
-        sfx.enabled = !sfx.enabled
-        prefs.edit().putBoolean("sfx", sfx.enabled).apply()
-        refreshSfxButton()
-        if (sfx.enabled) sfx.play(SoundFx.Fx.SELECT, 0)
-    }
-
-    private fun refreshSfxButton() {
-        b.sfxBtn.text = if (sfx.enabled) "SFX ON" else "SFX OFF"
-        b.sfxBtn.setBackgroundResource(if (sfx.enabled) R.drawable.bg_chip_active else R.drawable.bg_chip)
     }
 
     private val sensorTick = object : Runnable {
@@ -555,12 +550,41 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        hub.start(); ui.post(sensorTick)
+        sfx.enabled = prefs.getBoolean("sfx", true)
+        sfx.beepEnabled = prefs.getBoolean("beep", true)
+        tracker.camHeightM = prefs.getFloat("camHeight", 1.45f)
+        hub.start(); ui.post(sensorTick); ui.postDelayed(beepTick, 800)
+    }
+
+    /** Two quick rising beeps: a new object was detected. */
+    private fun chirp() {
+        sfx.play(SoundFx.Fx.BEEP, 250, 1.5f)
+        ui.postDelayed({ sfx.play(SoundFx.Fx.BEEP, 0, 1.85f) }, 120)
+    }
+
+    /**
+     * Radar beeping while objects are in view: more objects = a longer burst of beeps (up to 4),
+     * a closer nearest object = higher pitch and a faster rhythm, like a parking sensor.
+     */
+    private val beepTick = object : Runnable {
+        override fun run() {
+            var next = 600L
+            val list = snaps
+            if (mode == Mode.TRACK && !analyzing && !hub.near && list.isNotEmpty()) {
+                val n = minOf(list.size, 4)
+                val dmin = list.map { it.distance }.filter { !it.isNaN() }.minOrNull() ?: 12f
+                val far = ((dmin - 1f) / 11f).coerceIn(0f, 1f)
+                val base = 1.30f - 0.45f * far
+                for (i in 0 until n) ui.postDelayed({ sfx.play(SoundFx.Fx.BEEP, 0, base * (1f + 0.07f * i), 0.85f) }, i * 120L)
+                next = (380 + 1100 * far).toLong() + n * 120L
+            }
+            ui.postDelayed(this, next)
+        }
     }
 
     override fun onPause() {
         super.onPause()
-        ui.removeCallbacks(sensorTick); hub.stop()
+        ui.removeCallbacks(sensorTick); ui.removeCallbacks(beepTick); hub.stop(); sfx.stop(SoundFx.Fx.ANALYZE)
         if (torchOn) { torchOn = false; camera?.cameraControl?.enableTorch(false); b.torchBtn.setBackgroundResource(R.drawable.bg_chip); b.torchBtn.text = "TORCH" }
     }
 
@@ -594,5 +618,8 @@ class MainActivity : AppCompatActivity() {
         detector?.close()
     }
 
-    companion object { private const val TAG = "CameraSonar" }
+    companion object {
+        private const val TAG = "CameraSonar"
+        private const val ANALYZE_MS = 6000L   // length of the analyzer sound
+    }
 }

@@ -37,7 +37,7 @@ class SonarOverlayView @JvmOverloads constructor(ctx: Context, attrs: AttributeS
 
     private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(11f) }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = dp(12f) }
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(1f); color = Color.argb(90, 31, 162, 255) }
     private val path = Path()
 
@@ -61,6 +61,7 @@ class SonarOverlayView @JvmOverloads constructor(ctx: Context, attrs: AttributeS
     override fun onDraw(c: Canvas) {
         computeShift()
         if (trackMode) { drawTracks(c); drawRadar(c) } else drawText(c)
+        drawLevel(c)
         postInvalidateOnAnimation()
     }
 
@@ -90,6 +91,12 @@ class SonarOverlayView @JvmOverloads constructor(ctx: Context, attrs: AttributeS
             boxPaint.strokeWidth = if (sel) dp(2.6f) else dp(1.6f)
             boxPaint.color = if (sel) neon else grey
             if (sel) { fill.color = Color.argb(28, 31, 162, 255); c.drawRect(r, fill) }
+            if (sel) {   // soft neon glow behind the selected object
+                val keep = boxPaint.strokeWidth
+                boxPaint.strokeWidth = dp(7f); boxPaint.color = Color.argb(55, 31, 162, 255)
+                bracket(c, r, min(dp(22f), min(r.width(), r.height()) / 3f))
+                boxPaint.strokeWidth = keep; boxPaint.color = neon
+            }
             bracket(c, r, min(dp(22f), min(r.width(), r.height()) / 3f))
 
             val tag = buildString {
@@ -107,11 +114,27 @@ class SonarOverlayView @JvmOverloads constructor(ctx: Context, attrs: AttributeS
             c.drawText(tag, tr.left + dp(7f), tr.bottom - dp(6f), textPaint)
 
             if (sel && scanProgress in 0f..1f) {
-                val y = r.top + r.height() * (0.5f + 0.5f * sin(scanProgress * Math.PI * 4).toFloat())
+                val y = r.top + r.height() * (0.5f + 0.5f * sin(scanProgress * Math.PI * 6).toFloat())
                 boxPaint.strokeWidth = dp(2f); boxPaint.color = Color.argb(230, 120, 210, 255)
                 c.drawLine(r.left, y, r.right, y, boxPaint)
             }
         }
+    }
+
+    /** Artificial horizon at screen centre: tilts with the phone, turns neon when level. */
+    private fun drawLevel(c: Canvas) {
+        val r = rotProvider?.invoke() ?: return
+        if (Math.hypot(r[6].toDouble(), r[7].toDouble()) < 0.35) return   // phone flat: roll undefined
+        val roll = Math.toDegrees(Math.atan2(r[6].toDouble(), r[7].toDouble())).toFloat()
+        val cx = width / 2f; val cy = height * 0.42f
+        val level = kotlin.math.abs(roll) < 1.5f
+        boxPaint.strokeWidth = dp(1.6f)
+        boxPaint.color = if (level) neon else Color.argb(130, 255, 255, 255)
+        c.save(); c.rotate(roll, cx, cy)
+        c.drawLine(cx - dp(70f), cy, cx - dp(22f), cy, boxPaint)
+        c.drawLine(cx + dp(22f), cy, cx + dp(70f), cy, boxPaint)
+        c.restore()
+        fill.color = boxPaint.color; c.drawCircle(cx, cy, dp(2f), fill)
     }
 
     private fun fmtDist(d: Float) = if (d < 10f) String.format("%.1f m", d) else String.format("%.0f m", d)

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg_deep">
+
+    <com.camerasonar.app.RadarRingsView android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fillViewport="true" android:overScrollMode="never">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center_horizontal"
+            android:paddingHorizontal="22dp" android:paddingTop="28dp" android:paddingBottom="20dp">
+
+            <ImageView android:layout_width="match_parent" android:layout_height="190dp"
+                android:src="@drawable/logo_full" android:scaleType="fitCenter"
+                android:contentDescription="CameraSonar"/>
+            <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="SEE  ·  TRACK  ·  TRANSLATE"
+                android:textColor="@color/neon" android:textSize="12sp" android:letterSpacing="0.32"/>
+
+            <LinearLayout android:id="@+id/cardTrack" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="34dp"
+                android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp"
+                android:background="@drawable/bg_card" android:clickable="true" android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="TRACK OBJECTS" android:textColor="@color/white_soft" android:textSize="20sp"
+                        android:letterSpacing="0.08"/>
+                    <TextView android:tag="body" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:text="Distance · speed · direction · sonar radar"
+                        android:textColor="@color/grey_text" android:textSize="13sp"/>
+                </LinearLayout>
+                <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="›" android:textColor="@color/neon" android:textSize="34sp"/>
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/cardTranslate" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp"
+                android:background="@drawable/bg_card" android:clickable="true" android:focusable="true"
+                android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="TRANSLATE TEXT" android:textColor="@color/white_soft" android:textSize="20sp"
+                        android:letterSpacing="0.08"/>
+                    <TextView android:tag="body" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" android:text="Read &amp; translate 60+ languages incl. සිංහල"
+                        android:textColor="@color/grey_text" android:textSize="13sp"/>
+                </LinearLayout>
+                <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="›" android:textColor="@color/neon" android:textSize="34sp"/>
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:orientation="horizontal">
+                <TextView android:id="@+id/btnSettings" android:tag="title"
+                    android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1"
+                    android:gravity="center" android:text="SETTINGS" android:textColor="@color/white_soft"
+                    android:textSize="13sp" android:letterSpacing="0.2" android:background="@drawable/bg_chip"/>
+                <TextView android:id="@+id/btnAbout" android:tag="title"
+                    android:layout_width="0dp" android:layout_height="52dp" android:layout_weight="1"
+                    android:layout_marginStart="12dp" android:gravity="center" android:text="ABOUT"
+                    android:textColor="@color/white_soft" android:textSize="13sp" android:letterSpacing="0.2"
+                    android:background="@drawable/bg_chip"/>
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+            <TextView android:id="@+id/credit" android:tag="mono"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="28dp" android:textColor="@color/grey_text" android:textSize="11sp"
+                android:letterSpacing="0.04" android:text="CameraSonar Created by Lakshan Chaturanga"/>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- SETTINGS -->
+    <FrameLayout android:id="@+id/settingsPanel" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:background="#CC000000" android:visibility="gone"
+        android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:layout_margin="24dp" android:orientation="vertical"
+            android:padding="20dp" android:background="@drawable/bg_panel_solid">
+            <TextView android:tag="title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="SETTINGS" android:textColor="@color/white_soft" android:textSize="18sp" android:letterSpacing="0.16"/>
+            <TextView android:id="@+id/tgSfx" android:tag="mono" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="16dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp" android:textColor="@color/white_soft" android:textSize="12sp"
+                android:background="@drawable/bg_chip_active"/>
+            <TextView android:id="@+id/tgBeep" android:tag="mono" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp" android:textColor="@color/white_soft" android:textSize="12sp"
+                android:background="@drawable/bg_chip_active"/>
+            <TextView android:id="@+id/tgHeight" android:tag="mono" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp" android:textColor="@color/white_soft" android:textSize="12sp"
+                android:background="@drawable/bg_chip"/>
+            <TextView android:tag="body" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="Phone height = how high you hold the phone above the ground. Tap to change. It improves distance estimates."
+                android:textColor="@color/grey_text" android:textSize="12sp"/>
+            <TextView android:id="@+id/settingsClose" android:tag="title" android:layout_width="match_parent"
+                android:layout_height="46dp" android:layout_marginTop="16dp" android:gravity="center"
+                android:text="DONE" android:textColor="#06121C" android:textSize="14sp" android:letterSpacing="0.2"
+                android:background="@drawable/bg_btn_primary"/>
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ABOUT -->
+    <FrameLayout android:id="@+id/aboutPanel" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:background="#CC000000" android:visibility="gone"
+        android:clickable="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:layout_margin="24dp" android:orientation="vertical"
+            android:padding="22dp" android:background="@drawable/bg_panel_solid">
+            <ImageView android:layout_width="match_parent" android:layout_height="110dp"
+                android:src="@drawable/logo_mark" android:scaleType="fitCenter" android:contentDescription="logo"/>
+            <TextView android:tag="title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:gravity="center" android:text="CAMERASONAR"
+                android:textColor="@color/white_soft" android:textSize="22sp" android:letterSpacing="0.18"/>
+            <TextView android:tag="mono" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:gravity="center" android:text="v1.0.0"
+                android:textColor="@color/grey_text" android:textSize="11sp"/>
+            <TextView android:tag="title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:gravity="center" android:text="Created by"
+                android:textColor="@color/grey_text" android:textSize="12sp" android:letterSpacing="0.2"/>
+            <TextView android:tag="title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:gravity="center" android:text="Lakshan Chaturanga"
+                android:textColor="@color/neon" android:textSize="22sp" android:letterSpacing="0.05"/>
+            <TextView android:tag="body" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:gravity="center"
+                android:text="On-device object tracking with sensor fusion, plus offline text reading and translation."
+                android:textColor="@color/grey_text" android:textSize="13sp"/>
+            <TextView android:id="@+id/aboutClose" android:tag="title" android:layout_width="match_parent"
+                android:layout_height="46dp" android:layout_marginTop="18dp" android:gravity="center"
+                android:text="CLOSE" android:textColor="#06121C" android:textSize="14sp" android:letterSpacing="0.2"
+                android:background="@drawable/bg_btn_primary"/>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
