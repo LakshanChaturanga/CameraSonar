@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
+    android:keepScreenOn="true"
     android:background="@color/bg_deep">
 
     <com.camerasonar.app.RadarRingsView android:layout_width="match_parent" android:layout_height="match_parent"/>
@@ -97,8 +98,17 @@
                 android:layout_height="48dp" android:layout_marginTop="10dp" android:gravity="center_vertical"
                 android:paddingHorizontal="16dp" android:textColor="@color/white_soft" android:textSize="12sp"
                 android:background="@drawable/bg_chip"/>
+            <TextView android:id="@+id/tgOnline" android:tag="mono" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp" android:textColor="@color/white_soft" android:textSize="12sp"
+                android:background="@drawable/bg_chip_active"/>
+            <TextView android:id="@+id/tgKey" android:tag="mono" android:layout_width="match_parent"
+                android:layout_height="48dp" android:layout_marginTop="10dp" android:gravity="center_vertical"
+                android:paddingHorizontal="16dp" android:singleLine="true" android:textColor="@color/white_soft"
+                android:textSize="12sp" android:background="@drawable/bg_chip"/>
             <TextView android:tag="body" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:text="Phone height = how high you hold the phone above the ground. Tap to change. It improves distance estimates."
+                android:layout_marginTop="10dp"
+                android:text="Phone height: how high you hold the phone above the ground (improves distance). Tap to change.\n\nSmart recognition (free, no key needed): the selected object is double-checked by Google&apos;s on-device labeler, and when online also by a free AI service (a small crop of the object is sent). Optional: add your own Anthropic API key for the most accurate answers."
                 android:textColor="@color/grey_text" android:textSize="12sp"/>
             <TextView android:id="@+id/settingsClose" android:tag="title" android:layout_width="match_parent"
                 android:layout_height="46dp" android:layout_marginTop="16dp" android:gravity="center"

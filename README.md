@@ -48,6 +48,14 @@ Turn sound effects and the radar beep on/off in **Menu → Settings**.
 
 Requires Android 8.0+ (API 26).
 
+## Smart recognition (accurate names) + screen stays on
+The on-device detector knows 80 everyday classes and sometimes names things wrongly, so the selected object is double-checked once automatically and again on every **ANALYZE** (`OnlineVision.kt`). Three levels, best available is used, **no key required**:
+1. **Your own Anthropic API key** (optional, Menu → Settings): most accurate — exact name, description and real-world size (the size also corrects the distance).
+2. **Free keyless online AI** (Pollinations, best effort): a free community service that can be slow, rate-limited or change; the app falls back silently if it fails.
+3. **Google ML Kit image labeling** — free, no key, runs on the phone, works offline: compares 400+ everyday labels with the detector's guess and corrects it when it is confident.
+
+Checked objects show **✓ CHECKED** and a one-line note. In levels 1–2 a small crop of the selected object (not the whole camera view) is sent over the internet; turn **SMART RECOGNITION** off in Settings to keep everything on the phone. The screen stays on while the app is open.
+
 ## Sensor fusion (stability + accuracy)
 CameraSonar reads every motion/environment sensor your phone has (`SensorHub.kt`) and uses them like this:
 

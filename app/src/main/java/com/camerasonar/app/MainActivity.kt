@@ -73,6 +73,12 @@ class MainActivity : AppCompatActivity() {
     private var tts: TextToSpeech? = null
     private lateinit var hub: SensorHub
     private var torchOn = false
+    @Volatile private var lastFrame: Bitmap? = null
+    private val identified = HashMap<Int, OnlineResult>()
+    private val identifying = HashSet<Int>()
+    private var lastIdentifyMs = 0L
+    private var onlineMsg = ""
+    private var onlineMsgUntil = 0L
 
     // focal length as a fraction of the image's long side (f_mm / sensor_long_mm); 0.785 ≈ 65° fallback FOV
     @Volatile private var focalFrac = 0.785f
@@ -227,7 +233,6 @@ class MainActivity : AppCompatActivity() {
         fun check() {
             val caps = cm.getNetworkCapabilities(cm.activeNetwork)
             online = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-            ui.post { b.netChip.text = if (online) "ONLINE · OFFLINE-READY" else "OFFLINE MODE" }
         }
         check()
         try {
@@ -261,6 +266,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun trackFrame(bmp: Bitmap, frameR: FloatArray) {
+        lastFrame = bmp
         val det = detector ?: return
         val res = det.detect(BitmapImageBuilder(bmp).build())
         val w = bmp.width.toFloat(); val h = bmp.height.toFloat()
@@ -308,6 +314,7 @@ class MainActivity : AppCompatActivity() {
             chipAdapter.items = list; chipAdapter.notifyDataSetChanged()
         }
         val s = list.firstOrNull { it.id == selectedId }
+        if (s != null) maybeIdentify(s, false)
         renderDetails(s)
         if (analyzing && s != null) {
             if (!s.distance.isNaN()) aDist.add(s.distance)
@@ -323,7 +330,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         b.objTitle.text = s.label.uppercase()
-        b.objSub.text = String.format(Locale.US, "ID %02d · CONF %d%%", s.id, (s.score * 100).toInt())
+        b.objSub.text = String.format(Locale.US, "%sID %02d · CONF %d%%", if (s.verified) "✓ CHECKED · " else "", s.id, (s.score * 100).toInt())
         b.mDistance.metricValue.text = if (s.distance.isNaN()) "--" else fmtM(s.distance)
         b.mSpeed.metricValue.text = String.format(Locale.US, "%s%.1f km/h", if (s.relative) "~" else "", s.speedKmh)
         b.mMotion.metricValue.text = s.motion
@@ -339,8 +346,11 @@ class MainActivity : AppCompatActivity() {
             }
             val hd = if (s.headingDeg.isNaN()) "" else String.format(Locale.US, " · compass %03.0f° %s", s.headingDeg, SensorHub.compass(s.headingDeg))
             val rel = if (s.relative) " Phone is moving: speed is relative to you." else ""
-            b.trackNote.text = String.format(Locale.US, "Bearing %.0f° %s%s · %s · seen %.1f s · %s%s",
+            val core = String.format(Locale.US, "Bearing %.0f° %s%s · %s · seen %.1f s · %s%s",
                 abs(s.bearingDeg), side, hd, s.fusion.lowercase(), s.ageMs / 1000f, acc, rel)
+            val ai = identified[s.id]
+            val msg = if (SystemClock.elapsedRealtime() < onlineMsgUntil) onlineMsg + "\n" else ""
+            b.trackNote.text = msg + (if (ai != null && ai.description.isNotBlank()) "✓ ${ai.description}\n" else "") + core
         }
     }
 
@@ -350,6 +360,7 @@ class MainActivity : AppCompatActivity() {
         val s = snaps.firstOrNull { it.id == selectedId }
         if (s == null) { Toast.makeText(this, "No object locked yet", Toast.LENGTH_SHORT).show(); return }
         if (analyzing) return
+        maybeIdentify(s, true)
         analyzing = true; reportShown = false
         aDist.clear(); aSpeed.clear()
         sfx.play(SoundFx.Fx.ANALYZE, 0)
@@ -387,6 +398,48 @@ class MainActivity : AppCompatActivity() {
             fmtM(s.widthM), fmtM(s.heightM), s.color.lowercase()
         )
         ui.postDelayed({ reportShown = false }, 8000)
+    }
+
+    private fun aiReady() = prefs.getBoolean("online", true) && !prefs.getString("apiKey", "").isNullOrBlank()
+
+    /** Ask the online vision model what this object really is (once per object, or again on ANALYZE). */
+    private fun maybeIdentify(s: TrackSnap, force: Boolean) {
+        if (!prefs.getBoolean("online", true)) return
+        if (identifying.contains(s.id)) return
+        if (!force && identified.containsKey(s.id)) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastIdentifyMs < 2500) return
+        val frame = lastFrame ?: return
+        val w = frame.width; val h = frame.height
+        val padX = s.box.width() * 0.1f; val padY = s.box.height() * 0.1f
+        val x0 = ((s.box.left - padX) * w).toInt().coerceIn(0, w - 2)
+        val y0 = ((s.box.top - padY) * h).toInt().coerceIn(0, h - 2)
+        val x1 = ((s.box.right + padX) * w).toInt().coerceIn(x0 + 1, w)
+        val y1 = ((s.box.bottom + padY) * h).toInt().coerceIn(y0 + 1, h)
+        if (x1 - x0 < 24 || y1 - y0 < 24) return
+        val crop = try { Bitmap.createBitmap(frame, x0, y0, x1 - x0, y1 - y0) } catch (e: Exception) { return }
+        lastIdentifyMs = now
+        identifying.add(s.id)
+        val key = prefs.getString("apiKey", "") ?: ""
+        val isOnline = online
+        scope.launch {
+            var r: OnlineResult? = null
+            if (isOnline) {
+                try {
+                    r = if (key.isNotBlank()) OnlineVision.identify(key, crop, s.label) else OnlineVision.identifyFree(crop, s.label)
+                } catch (e: Exception) {
+                    if (key.isNotBlank()) {   // tell the user when their own key fails; the free paths stay silent
+                        onlineMsg = "Online recognition: " + (e.message ?: "failed")
+                        onlineMsgUntil = SystemClock.elapsedRealtime() + 6000
+                    }
+                }
+            }
+            if (r == null) r = OnlineVision.localOpinion(crop, s.label)   // free, on-device, works offline
+            // always remember the attempt so we don't retry every frame (ANALYZE forces a new try)
+            identified[s.id] = r ?: OnlineResult(s.label, "", "", "", 0f, 0f, "", "NONE")
+            if (r != null) tracker.applyOnline(s.id, r.name.replaceFirstChar { it.uppercase() }, r.heightM, r.widthM)
+            identifying.remove(s.id)
+        }
     }
 
     private fun select(id: Int, byUser: Boolean) {
@@ -541,6 +594,7 @@ class MainActivity : AppCompatActivity() {
     private val sensorTick = object : Runnable {
         override fun run() {
             b.sensorStrip.text = hub.strip()
+            b.netChip.text = when { !online -> "OFFLINE MODE"; aiReady() -> "ONLINE · AI VISION ON"; prefs.getBoolean("online", true) -> "ONLINE · FREE AI CHECK"; else -> "ONLINE" }
             b.sensorStrip.setTextColor(getColor(if (hub.steadiness < 50 || hub.lowLight) R.color.warn else R.color.grey_text))
             if (!torchOn) b.torchBtn.text =
                 if (hub.lowLight && camera?.cameraInfo?.hasFlashUnit() == true) "TORCH ?" else "TORCH"

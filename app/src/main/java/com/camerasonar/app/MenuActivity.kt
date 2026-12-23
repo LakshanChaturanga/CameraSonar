@@ -48,6 +48,10 @@ class MenuActivity : AppCompatActivity() {
         b.tgBeep.setOnClickListener {
             prefs.edit().putBoolean("beep", !prefs.getBoolean("beep", true)).apply(); loadPrefs(); sfx.play(SoundFx.Fx.BEEP, 0)
         }
+        b.tgOnline.setOnClickListener {
+            prefs.edit().putBoolean("online", !prefs.getBoolean("online", true)).apply(); loadPrefs(); sfx.play(SoundFx.Fx.SELECT)
+        }
+        b.tgKey.setOnClickListener { sfx.play(SoundFx.Fx.SELECT); askKey() }
         b.tgHeight.setOnClickListener {
             val cur = prefs.getFloat("camHeight", 1.45f)
             val i = heights.indexOfFirst { it == cur }.let { if (it < 0) 2 else it }
@@ -64,7 +68,25 @@ class MenuActivity : AppCompatActivity() {
         b.tgSfx.setBackgroundResource(if (s) R.drawable.bg_chip_active else R.drawable.bg_chip)
         b.tgBeep.setBackgroundResource(if (bp) R.drawable.bg_chip_active else R.drawable.bg_chip)
         b.tgHeight.text = String.format(java.util.Locale.US, "PHONE HEIGHT      %.2f m", prefs.getFloat("camHeight", 1.45f))
+        val on = prefs.getBoolean("online", true)
+        b.tgOnline.text = "SMART RECOGNITION   ${if (on) "ON" else "OFF"}"
+        b.tgOnline.setBackgroundResource(if (on) R.drawable.bg_chip_active else R.drawable.bg_chip)
+        val k = prefs.getString("apiKey", "") ?: ""
+        b.tgKey.text = if (k.isBlank()) "API KEY (optional)  NOT SET" else "API KEY          …" + k.takeLast(4)
         sfx.enabled = s
+    }
+
+    private fun askKey() {
+        val input = android.widget.EditText(this).apply {
+            hint = "sk-ant-…"; setSingleLine(true)
+            setText(prefs.getString("apiKey", ""))
+        }
+        val box = android.widget.FrameLayout(this).apply { setPadding(56, 24, 56, 0); addView(input) }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Anthropic API key").setView(box)
+            .setPositiveButton("Save") { _, _ -> prefs.edit().putString("apiKey", input.text.toString().trim()).apply(); loadPrefs() }
+            .setNeutralButton("Clear") { _, _ -> prefs.edit().remove("apiKey").apply(); loadPrefs() }
+            .setNegativeButton("Cancel", null).show()
     }
 
     private fun open(mode: String) = startActivity(Intent(this, MainActivity::class.java).putExtra("mode", mode))

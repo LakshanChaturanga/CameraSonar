@@ -32,7 +32,8 @@ data class TrackSnap(
     val ageMs: Long,
     val headingDeg: Float,  // compass bearing to the object (NaN if no compass)
     val fusion: String,     // which distance cues were used
-    val relative: Boolean   // true while the phone itself is moving/translating
+    val relative: Boolean,  // true while the phone itself is moving/translating
+    val verified: Boolean = false   // name confirmed by the online model
 ) {
     val speedKmh get() = speedMs * 3.6f
     val motion: String
@@ -63,11 +64,13 @@ class Track(val id: Int, val label: String, val bornMs: Long) {
     var ttc = Float.NaN
     var truncated = false
     var sizeKnown = true
+    var nameOverride: String? = null
+    var sizeOverride = 0f
     val samples = ArrayDeque<Sample>()
 
     fun snap(nowMs: Long, relative: Boolean) = TrackSnap(
-        id, label, RectF(box), score, color, distance, widthM, heightM, bearingDeg,
-        speed, vx, vz, ttc, truncated, sizeKnown, nowMs - bornMs, headingDeg, fusion, relative
+        id, nameOverride ?: label, RectF(box), score, color, distance, widthM, heightM, bearingDeg,
+        speed, vx, vz, ttc, truncated, sizeKnown, nowMs - bornMs, headingDeg, fusion, relative, nameOverride != null
     )
 }
 
@@ -131,8 +134,18 @@ class ObjectTracker {
         return tracks.filter { it.hits >= 2 && it.missed <= 3 }
     }
 
+    /** Called with the online model's answer: better name and real-world size for this track. */
+    @Synchronized fun applyOnline(id: Int, name: String, heightM: Float, widthM: Float) {
+        val t = tracks.firstOrNull { it.id == id } ?: return
+        t.nameOverride = name
+        val base = ObjectSizes.get(t.label)
+        val size = if (base.useWidth && widthM > 0f) widthM else heightM
+        if (size in 0.02f..60f) { t.sizeOverride = size; t.distance = Float.NaN; t.samples.clear() }
+    }
+
     private fun measure(t: Track, imgW: Int, imgH: Int, fpx: Float, nowMs: Long, R: FloatArray, Rabs: FloatArray?) {
-        val ref = ObjectSizes.get(t.label)
+        val base = ObjectSizes.get(t.label)
+        val ref = if (t.sizeOverride > 0f) ObjectSizes.Ref(t.sizeOverride, base.useWidth, true) else base
         t.sizeKnown = ref.known
         val b = t.box
         val edge = 0.012f

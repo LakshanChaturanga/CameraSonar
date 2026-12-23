@@ -58,6 +58,7 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
 
     // Offline language ID + offline translation (language packs download once, then work offline)
+    implementation("com.google.mlkit:image-labeling:17.0.9")
     implementation("com.google.mlkit:language-id:17.0.6")
     implementation("com.google.mlkit:translate:17.0.3")
 
